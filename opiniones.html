@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGO - Opiniones de la Comunidad</title>
+    <link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <span class="brand-badge">CGO</span>
+                <span>Comunidad en Gestión Organizada</span>
+            </a>
+            <nav class="nav-menu">
+                <a href="index.html">Inicio</a>
+                <a href="reportar.html">1. Reportar Basura</a>
+                <a href="opiniones.html" class="active">2. Opiniones</a>
+                <a href="gestion.html">3. Simulador y Gestión</a>
+                <span id="authNavContainer">
+                    <a href="login.html?redirect=opiniones.html">Iniciar Sesión</a>
+                </span>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="max-width: 920px;">
+        <section class="card" style="margin-bottom: 2rem;">
+            <h2 style="margin-top: 0;">Publicar Opinión</h2>
+            <form id="formOpinion" onsubmit="guardarOpinion(event)" novalidate>
+                <div class="form-group">
+                    <label for="puntuacion">Calificación</label>
+                    <select id="puntuacion" required>
+                        <option value="5">5 / 5 - Excelente</option>
+                        <option value="4">4 / 5 - Muy bueno</option>
+                        <option value="3">3 / 5 - Aceptable</option>
+                        <option value="2">2 / 5 - Regular</option>
+                        <option value="1">1 / 5 - Deficiente</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="mensaje">Comentario o sugerencia</label>
+                    <textarea id="mensaje" rows="3" required placeholder="Comparte tu experiencia en tu colonia..."></textarea>
+                </div>
+                <button type="submit" class="btn">Enviar Opinión</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+                <h2 style="margin: 0;">Reseñas Recientes</h2>
+                <span id="resumenCalificacion" style="color: var(--text-muted); font-size: 0.9rem;">Promedio: 0.0 / 5.0 (0 reseñas)</span>
+            </div>
+            <div id="contenedorOpiniones"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>CGO - Comunidad en Gestión Organizada &copy; 2026</p>
+    </footer>
+
+    <script>
+        const API_URL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+            ? 'http://localhost:3000'
+            : window.location.origin;
+        let usuarioActivo = null;
+
+        async function verificarSesionProtegida() {
+            try {
+                const res = await fetch(`${API_URL}/api/auth/session`, { credentials: 'include' });
+                const data = await res.json();
+                if (!data.authenticated || !data.user) {
+                    window.location.href = 'login.html?redirect=opiniones.html';
+                    return false;
+                }
+                usuarioActivo = data.user;
+                localStorage.setItem('cgo_user', JSON.stringify(data.user));
+                document.getElementById('authNavContainer').innerHTML = `
+                    <span class="nav-user">${data.user.nombre}</span>
+                    <button type="button" class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+                `;
+                return true;
+            } catch (e) {
+                console.error(e);
+                return false;
+            }
+        }
+
+        async function cerrarSesion() {
+            await fetch(`${API_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+            localStorage.removeItem('cgo_user');
+            window.location.href = 'login.html?redirect=opiniones.html';
+        }
+
+        async function guardarOpinion(event) {
+            event.preventDefault();
+            if (!usuarioActivo) {
+                window.location.href = 'login.html?redirect=opiniones.html';
+                return;
+            }
+
+            const puntuacion = Number(document.getElementById('puntuacion').value);
+            const mensaje = document.getElementById('mensaje').value.trim();
+
+            if (!mensaje) {
+                alert('Escribe un comentario antes de enviar.');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/opiniones`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ puntuacion, mensaje })
+                });
+
+                if (res.status === 401) {
+                    window.location.href = 'login.html?redirect=opiniones.html';
+                    return;
+                }
+
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    document.getElementById('mensaje').value = '';
+                    await cargarOpiniones();
+                } else {
+                    alert(data.message || 'No se pudo guardar la opinión.');
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Error al conectar con el servidor.');
+            }
+        }
+
+        async function cargarOpiniones() {
+            const contenedor = document.getElementById('contenedorOpiniones');
+            const resumen = document.getElementById('resumenCalificacion');
+
+            try {
+                const res = await fetch(`${API_URL}/api/opiniones`);
+                const data = await res.json();
+                contenedor.innerHTML = '';
+
+                if (!data.success || !Array.isArray(data.data) || data.data.length === 0) {
+                    resumen.textContent = 'Promedio: 0.0 / 5.0 (0 reseñas)';
+                    contenedor.innerHTML = '<p style="color: var(--text-muted);">Aún no hay opiniones registradas.</p>';
+                    return;
+                }
+
+                const suma = data.data.reduce((acc, item) => acc + Number(item.puntuacion || 0), 0);
+                const promedio = (suma / data.data.length).toFixed(1);
+                resumen.textContent = `Promedio: ${promedio} / 5.0 (${data.data.length} reseñas)`;
+
+                data.data.forEach((op) => {
+                    const card = document.createElement('div');
+                    card.style.borderBottom = '1px solid var(--border-color)';
+                    card.style.padding = '0.9rem 0';
+
+                    const top = document.createElement('div');
+                    top.style.display = 'flex';
+                    top.style.justifyContent = 'space-between';
+                    top.style.gap = '0.5rem';
+
+                    const autorEl = document.createElement('strong');
+                    autorEl.textContent = op.autor || 'Vecino';
+
+                    const puntosEl = document.createElement('span');
+                    puntosEl.textContent = `${'★'.repeat(Number(op.puntuacion) || 0)} (${op.puntuacion}/5)`;
+
+                    const msgEl = document.createElement('p');
+                    msgEl.style.margin = '0.4rem 0 0';
+                    msgEl.textContent = op.mensaje || '';
+
+                    top.appendChild(autorEl);
+                    top.appendChild(puntosEl);
+                    card.appendChild(top);
+                    card.appendChild(msgEl);
+                    contenedor.appendChild(card);
+                });
+            } catch (e) {
+                console.error(e);
+                contenedor.innerHTML = '<p style="color: var(--danger);">Error al cargar opiniones.</p>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if ((document.cookie || '').includes('cgo_tema=oscuro')) {
+                document.body.classList.add('tema-oscuro');
+            }
+            const ok = await verificarSesionProtegida();
+            if (ok) {
+                await cargarOpiniones();
+            }
+        });
+    </script>
+</body>
+</html>

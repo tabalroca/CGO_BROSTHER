@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGO - Simulador y Gestión de Reportes</title>
+    <link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <span class="brand-badge">CGO</span>
+                <span>Comunidad en Gestión Organizada</span>
+            </a>
+            <nav class="nav-menu">
+                <a href="index.html">Inicio</a>
+                <a href="reportar.html">1. Reportar Basura</a>
+                <a href="opiniones.html">2. Opiniones</a>
+                <a href="gestion.html" class="active">3. Simulador y Gestión</a>
+                <span id="authNavContainer">
+                    <a href="login.html?redirect=gestion.html">Iniciar Sesión</a>
+                </span>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card" style="margin-bottom: 2rem;">
+            <h2 style="margin-top: 0;">Simulador de Impacto de Residuos</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Calcula el potencial de aprovechamiento y reducción de emisiones según el volumen semanal de residuos.</p>
+
+            <div class="grid-3">
+                <div class="form-group">
+                    <label for="simTipo">Categoría principal</label>
+                    <select id="simTipo" onchange="calcularSimulacion()">
+                        <option value="reciclable">Reciclable (PET, cartón, vidrio)</option>
+                        <option value="organico">Orgánico (compostaje)</option>
+                        <option value="escombro">Escombro / construcción</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="simKilos">Kilogramos semanales</label>
+                    <input type="number" id="simKilos" min="1" step="0.5" value="50" oninput="calcularSimulacion()">
+                </div>
+                <div class="form-group">
+                    <label for="simHogares">Hogares participantes</label>
+                    <input type="number" id="simHogares" min="1" step="1" value="10" oninput="calcularSimulacion()">
+                </div>
+            </div>
+
+            <div class="grid-3" style="margin-top: 0.5rem;">
+                <div class="card" style="padding: 1rem;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">APROVECHAMIENTO ESTIMADO</div>
+                    <strong id="resAprovechado" style="font-size: 1.4rem;">0 kg/sem</strong>
+                </div>
+                <div class="card" style="padding: 1rem;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">CO₂ EVITADO APROXIMADO</div>
+                    <strong id="resCO2" style="font-size: 1.4rem;">0 kg/sem</strong>
+                </div>
+                <div class="card" style="padding: 1rem;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">PROYECCIÓN MENSUAL</div>
+                    <strong id="resMensual" style="font-size: 1.4rem;">0 kg/mes</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="card" id="panelEdicion" style="display: none; margin-bottom: 2rem;">
+            <h3 style="margin-top: 0;">Editar Reporte #<span id="editId"></span></h3>
+            <form onsubmit="guardarEdicionReporte(event)">
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label for="editTipo">Tipo de residuo</label>
+                        <input type="text" id="editTipo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editCalle">Calle y colonia</label>
+                        <input type="text" id="editCalle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editMunicipio">Municipio</label>
+                        <input type="text" id="editMunicipio" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editReferencia">Referencia</label>
+                    <input type="text" id="editReferencia">
+                </div>
+                <div style="display: flex; gap: 0.6rem;">
+                    <button type="submit" class="btn">Guardar Cambios</button>
+                    <button type="button" class="btn btn-secondary" onclick="cancelarEdicion()">Cancelar</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+                <h2 style="margin: 0;">Reportes Registrados</h2>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <input type="text" id="filtroTexto" placeholder="Filtrar por calle o municipio..." oninput="aplicarFiltros()" style="padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: 8px;">
+                    <select id="filtroTipo" onchange="aplicarFiltros()" style="padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: 8px;">
+                        <option value="">Todos los residuos</option>
+                        <option value="Basura doméstica">Basura doméstica</option>
+                        <option value="Escombros y construcción">Escombros y construcción</option>
+                        <option value="Muebles o voluminosos">Muebles o voluminosos</option>
+                        <option value="Residuos reciclables">Residuos reciclables</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Solicitante</th>
+                            <th>Residuo</th>
+                            <th>Ubicación</th>
+                            <th>Coordenadas</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaReportes"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>CGO - Comunidad en Gestión Organizada &copy; 2026</p>
+    </footer>
+
+    <script>
+        const API_URL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+            ? 'http://localhost:3000'
+            : window.location.origin;
+        let reportesCache = [];
+        let sesionActiva = false;
+
+        function calcularSimulacion() {
+            const tipo = document.getElementById('simTipo').value;
+            const kilos = Math.max(0, Number(document.getElementById('simKilos').value) || 0);
+            const hogares = Math.max(1, Number(document.getElementById('simHogares').value) || 1);
+
+            const factores = {
+                reciclable: { aprovecha: 0.85, co2: 1.4 },
+                organico: { aprovecha: 0.75, co2: 0.9 },
+                escombro: { aprovecha: 0.65, co2: 0.4 }
+            };
+
+            const f = factores[tipo] || factores.reciclable;
+            const totalSemanal = kilos * hogares;
+            const aprovechado = (totalSemanal * f.aprovecha).toFixed(1);
+            const co2Evitado = (aprovechado * f.co2).toFixed(1);
+            const mensual = (totalSemanal * 4).toFixed(1);
+
+            document.getElementById('resAprovechado').textContent = `${aprovechado} kg/sem`;
+            document.getElementById('resCO2').textContent = `${co2Evitado} kg/sem`;
+            document.getElementById('resMensual').textContent = `${mensual} kg/mes`;
+        }
+
+        async function verificarSesionProtegida() {
+            try {
+                const res = await fetch(`${API_URL}/api/auth/session`, { credentials: 'include' });
+                const data = await res.json();
+                if (!data.authenticated || !data.user) {
+                    window.location.href = 'login.html?redirect=gestion.html';
+                    return false;
+                }
+                sesionActiva = true;
+                localStorage.setItem('cgo_user', JSON.stringify(data.user));
+                document.getElementById('authNavContainer').innerHTML = `
+                    <span class="nav-user">${data.user.nombre}</span>
+                    <button type="button" class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+                `;
+                return true;
+            } catch (e) {
+                console.error(e);
+                return false;
+            }
+        }
+
+        async function cerrarSesion() {
+            await fetch(`${API_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+            localStorage.removeItem('cgo_user');
+            window.location.href = 'login.html?redirect=gestion.html';
+        }
+
+        async function cargarReportes() {
+            try {
+                const res = await fetch(`${API_URL}/api/reportes`);
+                const data = await res.json();
+                reportesCache = data.success && Array.isArray(data.data) ? data.data : [];
+                aplicarFiltros();
+            } catch (e) {
+                console.error(e);
+                document.getElementById('tablaReportes').innerHTML = '<tr><td colspan="6">Error al cargar reportes.</td></tr>';
+            }
+        }
+
+        function aplicarFiltros() {
+            const texto = document.getElementById('filtroTexto').value.trim().toLowerCase();
+            const tipo = document.getElementById('filtroTipo').value;
+
+            const filtrados = reportesCache.filter((r) => {
+                const coincideTipo = !tipo || r.tipo_residuo === tipo;
+                const ubicacion = `${r.calle || ''} ${r.municipio || ''} ${r.solicitante || ''}`.toLowerCase();
+                const coincideTexto = !texto || ubicacion.includes(texto);
+                return coincideTipo && coincideTexto;
+            });
+
+            renderTabla(filtrados);
+        }
+
+        function renderTabla(lista) {
+            const tbody = document.getElementById('tablaReportes');
+            tbody.innerHTML = '';
+
+            if (lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6">No hay reportes que coincidan con el filtro.</td></tr>';
+                return;
+            }
+
+            lista.forEach((r) => {
+                const tr = document.createElement('tr');
+
+                const tdId = document.createElement('td');
+                tdId.textContent = r.id;
+
+                const tdSol = document.createElement('td');
+                tdSol.textContent = r.solicitante || '-';
+
+                const tdTipo = document.createElement('td');
+                tdTipo.textContent = r.tipo_residuo || '-';
+
+                const tdUbi = document.createElement('td');
+                tdUbi.textContent = `${r.calle || ''}, ${r.municipio || ''}`;
+
+                const tdCoords = document.createElement('td');
+                tdCoords.textContent = `${r.latitud}, ${r.longitud}`;
+
+                const tdAcc = document.createElement('td');
+                tdAcc.style.display = 'flex';
+                tdAcc.style.gap = '0.4rem';
+
+                if (sesionActiva) {
+                    const btnEditar = document.createElement('button');
+                    btnEditar.type = 'button';
+                    btnEditar.className = 'btn';
+                    btnEditar.style.padding = '0.35rem 0.65rem';
+                    btnEditar.style.fontSize = '0.8rem';
+                    btnEditar.textContent = 'Editar';
+                    btnEditar.onclick = () => abrirEdicion(r);
+
+                    const btnEliminar = document.createElement('button');
+                    btnEliminar.type = 'button';
+                    btnEliminar.className = 'btn btn-danger';
+                    btnEliminar.style.padding = '0.35rem 0.65rem';
+                    btnEliminar.style.fontSize = '0.8rem';
+                    btnEliminar.textContent = 'Eliminar';
+                    btnEliminar.onclick = () => eliminarReporte(r.id);
+
+                    tdAcc.appendChild(btnEditar);
+                    tdAcc.appendChild(btnEliminar);
+                } else {
+                    tdAcc.textContent = 'Inicia sesión';
+                }
+
+                tr.appendChild(tdId);
+                tr.appendChild(tdSol);
+                tr.appendChild(tdTipo);
+                tr.appendChild(tdUbi);
+                tr.appendChild(tdCoords);
+                tr.appendChild(tdAcc);
+                tbody.appendChild(tr);
+            });
+        }
+
+        function abrirEdicion(reporte) {
+            if (!sesionActiva) {
+                window.location.href = 'login.html?redirect=gestion.html';
+                return;
+            }
+            document.getElementById('panelEdicion').style.display = 'block';
+            document.getElementById('editId').textContent = reporte.id;
+            document.getElementById('editTipo').value = reporte.tipo_residuo || '';
+            document.getElementById('editCalle').value = reporte.calle || '';
+            document.getElementById('editMunicipio').value = reporte.municipio || '';
+            document.getElementById('editReferencia').value = reporte.referencia || '';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function cancelarEdicion() {
+            document.getElementById('panelEdicion').style.display = 'none';
+        }
+
+        async function guardarEdicionReporte(event) {
+            event.preventDefault();
+            const id = document.getElementById('editId').textContent;
+            const payload = {
+                tipo_residuo: document.getElementById('editTipo').value.trim(),
+                calle: document.getElementById('editCalle').value.trim(),
+                municipio: document.getElementById('editMunicipio').value.trim(),
+                referencia: document.getElementById('editReferencia').value.trim()
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/api/reportes/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.status === 401) {
+                    window.location.href = 'login.html?redirect=gestion.html';
+                    return;
+                }
+
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    cancelarEdicion();
+                    await cargarReportes();
+                } else {
+                    alert(data.message || 'No se pudo actualizar.');
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Error al actualizar el reporte.');
+            }
+        }
+
+        async function eliminarReporte(id) {
+            if (!sesionActiva) {
+                window.location.href = 'login.html?redirect=gestion.html';
+                return;
+            }
+
+            if (!confirm('¿Deseas eliminar este reporte?')) return;
+
+            try {
+                const res = await fetch(`${API_URL}/api/reportes/${id}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+
+                if (res.status === 401) {
+                    window.location.href = 'login.html?redirect=gestion.html';
+                    return;
+                }
+
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    await cargarReportes();
+                } else {
+                    alert(data.message || 'No se pudo eliminar.');
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Error al eliminar el reporte.');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if ((document.cookie || '').includes('cgo_tema=oscuro')) {
+                document.body.classList.add('tema-oscuro');
+            }
+            calcularSimulacion();
+            const ok = await verificarSesionProtegida();
+            if (ok) {
+                await cargarReportes();
+            }
+        });
+    </script>
+</body>
+</html>

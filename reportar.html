@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGO - Reportar Basura o Tiradero</title>
+    <link rel="stylesheet" href="styles.css?v=3">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        .report-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+        #mapaReporte {
+            width: 100%;
+            height: 430px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+        @media (max-width: 900px) {
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <span class="brand-badge">CGO</span>
+                <span>Comunidad en Gestión Organizada</span>
+            </a>
+            <nav class="nav-menu">
+                <a href="index.html">Inicio</a>
+                <a href="reportar.html" class="active">1. Reportar Basura</a>
+                <a href="opiniones.html">2. Opiniones</a>
+                <a href="gestion.html">3. Simulador y Gestión</a>
+                <span id="authNavContainer">
+                    <a href="login.html?redirect=reportar.html">Iniciar Sesión</a>
+                </span>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="alerta" class="alert" style="display: none;"></div>
+
+        <div class="report-grid">
+            <section class="card">
+                <h2 style="margin-top: 0;">Nuevo Reporte de Residuos</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Haz clic en el mapa o usa tu ubicación GPS para fijar las coordenadas.</p>
+
+                <form id="formReporte" onsubmit="enviarReporte(event)" novalidate>
+                    <div class="form-group">
+                        <label for="tipoResiduo">Tipo de residuo</label>
+                        <select id="tipoResiduo" required>
+                            <option value="">Selecciona una opción</option>
+                            <option value="Basura doméstica">Basura doméstica</option>
+                            <option value="Escombros y construcción">Escombros y construcción</option>
+                            <option value="Muebles o voluminosos">Muebles o voluminosos</option>
+                            <option value="Residuos reciclables">Residuos reciclables</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tipoLugar">Tipo de lugar</label>
+                        <select id="tipoLugar">
+                            <option value="Vía pública">Vía pública</option>
+                            <option value="Terreno baldío">Terreno baldío</option>
+                            <option value="Esquina o camellón">Esquina o camellón</option>
+                            <option value="Cerca de cauce o canal">Cerca de cauce o canal</option>
+                        </select>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="calle">Calle y colonia</label>
+                            <input type="text" id="calle" required placeholder="Av. Central 120, Centro">
+                        </div>
+                        <div class="form-group">
+                            <label for="municipio">Municipio o localidad</label>
+                            <input type="text" id="municipio" required placeholder="Ecatepec">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="lat">Latitud</label>
+                            <input type="number" step="any" id="lat" required value="19.6012">
+                        </div>
+                        <div class="form-group">
+                            <label for="lng">Longitud</label>
+                            <input type="number" step="any" id="lng" required value="-99.0604">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="referencia">Referencias adicionales</label>
+                        <textarea id="referencia" rows="2" placeholder="Frente a tienda, horario en que se acumula..."></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                        <button type="submit" class="btn">Guardar Reporte</button>
+                        <button type="button" class="btn btn-secondary" onclick="usarUbicacionGPS()">Usar mi GPS</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="card">
+                <h2 style="margin-top: 0;">Mapa Interactivo</h2>
+                <div id="mapaReporte"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>CGO - Comunidad en Gestión Organizada &copy; 2026</p>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const API_URL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+            ? 'http://localhost:3000'
+            : window.location.origin;
+        let mapa;
+        let marcador;
+
+        function mostrarAlerta(mensaje, tipo = 'error') {
+            const alerta = document.getElementById('alerta');
+            alerta.textContent = mensaje;
+            alerta.className = `alert alert-${tipo === 'error' ? 'error' : 'success'}`;
+            alerta.style.display = 'block';
+        }
+
+        function inicializarMapa() {
+            const latInicial = Number(document.getElementById('lat').value) || 19.6012;
+            const lngInicial = Number(document.getElementById('lng').value) || -99.0604;
+
+            mapa = L.map('mapaReporte').setView([latInicial, lngInicial], 14);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(mapa);
+
+            marcador = L.marker([latInicial, lngInicial], { draggable: true }).addTo(mapa);
+
+            marcador.on('dragend', () => {
+                const pos = marcador.getLatLng();
+                document.getElementById('lat').value = pos.lat.toFixed(6);
+                document.getElementById('lng').value = pos.lng.toFixed(6);
+            });
+
+            mapa.on('click', (e) => {
+                marcador.setLatLng(e.latlng);
+                document.getElementById('lat').value = e.latlng.lat.toFixed(6);
+                document.getElementById('lng').value = e.latlng.lng.toFixed(6);
+            });
+        }
+
+        function usarUbicacionGPS() {
+            if (!navigator.geolocation) {
+                mostrarAlerta('Tu navegador no soporta geolocalización.');
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude.toFixed(6);
+                    const lng = pos.coords.longitude.toFixed(6);
+                    document.getElementById('lat').value = lat;
+                    document.getElementById('lng').value = lng;
+                    marcador.setLatLng([lat, lng]);
+                    mapa.setView([lat, lng], 16);
+                },
+                () => mostrarAlerta('No se pudo obtener tu ubicación actual.')
+            );
+        }
+
+        async function verificarSesionProtegida() {
+            try {
+                const res = await fetch(`${API_URL}/api/auth/session`, { credentials: 'include' });
+                const data = await res.json();
+                if (!data.authenticated || !data.user) {
+                    window.location.href = 'login.html?redirect=reportar.html';
+                    return false;
+                }
+                localStorage.setItem('cgo_user', JSON.stringify(data.user));
+                document.getElementById('authNavContainer').innerHTML = `
+                    <span class="nav-user">${data.user.nombre}</span>
+                    <button type="button" class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+                `;
+                return true;
+            } catch (e) {
+                console.error(e);
+                return false;
+            }
+        }
+
+        async function cerrarSesion() {
+            await fetch(`${API_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+            localStorage.removeItem('cgo_user');
+            window.location.href = 'login.html';
+        }
+
+        async function enviarReporte(event) {
+            event.preventDefault();
+            const payload = {
+                tipoResiduo: document.getElementById('tipoResiduo').value,
+                tipoLugar: document.getElementById('tipoLugar').value,
+                calle: document.getElementById('calle').value.trim(),
+                municipio: document.getElementById('municipio').value.trim(),
+                lat: Number(document.getElementById('lat').value),
+                lng: Number(document.getElementById('lng').value),
+                referencia: document.getElementById('referencia').value.trim()
+            };
+
+            if (!payload.tipoResiduo || !payload.calle || !payload.municipio || Number.isNaN(payload.lat) || Number.isNaN(payload.lng)) {
+                mostrarAlerta('Completa todos los campos obligatorios con coordenadas válidas.');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/reportes`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.status === 401) {
+                    window.location.href = 'login.html?redirect=reportar.html';
+                    return;
+                }
+
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    mostrarAlerta('Reporte guardado correctamente en la base de datos.', 'success');
+                    document.getElementById('calle').value = '';
+                    document.getElementById('referencia').value = '';
+                } else {
+                    mostrarAlerta(data.message || 'No se pudo registrar el reporte.');
+                }
+            } catch (e) {
+                console.error(e);
+                mostrarAlerta('Error al conectar con el servidor.');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if ((document.cookie || '').includes('cgo_tema=oscuro')) {
+                document.body.classList.add('tema-oscuro');
+            }
+            const ok = await verificarSesionProtegida();
+            if (ok) {
+                inicializarMapa();
+            }
+        });
+    </script>
+</body>
+</html>

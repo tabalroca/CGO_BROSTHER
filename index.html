@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGO - Comunidad en Gestión Organizada</title>
+    <link rel="stylesheet" href="styles.css?v=3">
+    <style>
+        .cgo-card-media {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 0.9rem;
+            border: 1px solid var(--border-color);
+        }
+        .cgo-step-badge {
+            display: inline-block;
+            background: rgba(2, 132, 199, 0.14);
+            color: #38bdf8;
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            margin-bottom: 0.5rem;
+        }
+        .cgo-tip-item {
+            display: flex;
+            gap: 0.9rem;
+            align-items: flex-start;
+            padding: 1rem 1.15rem;
+            border-radius: 8px;
+            border-left: 4px solid #059669;
+            background: rgba(5, 150, 105, 0.06);
+        }
+        .cgo-prose p {
+            color: var(--text-muted);
+            line-height: 1.75;
+            font-size: 0.96rem;
+            margin-top: 0;
+            margin-bottom: 1rem;
+        }
+        .cgo-prose p:last-child {
+            margin-bottom: 0;
+        }
+        .cgo-info-block {
+            padding: 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: rgba(2, 132, 199, 0.04);
+        }
+        .cgo-info-block h3 {
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+            color: #38bdf8;
+            font-size: 1.05rem;
+        }
+        .cgo-info-block p {
+            color: var(--text-muted);
+            line-height: 1.65;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <span class="brand-badge">CGO</span>
+                <span>Comunidad en Gestión Organizada</span>
+            </a>
+            <nav class="nav-menu" id="navMenu">
+                <a href="index.html" class="active">Inicio</a>
+                <a href="reportar.html">1. Reportar Basura</a>
+                <a href="opiniones.html">2. Opiniones</a>
+                <a href="gestion.html">3. Simulador y Gestión</a>
+                <button type="button" class="btn btn-secondary" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;" onclick="alternarTemaCookie()">Tema</button>
+                <span id="authNavContainer">
+                    <a href="login.html">Iniciar Sesión</a>
+                </span>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card hero" style="margin-bottom: 2rem;">
+            <span class="hero-badge">Plataforma Ambiental Comunitaria</span>
+            <h1 id="tituloBienvenida" style="font-size: 2rem; margin: 0.25rem 0;">Bienvenido a CGO</h1>
+            <p>Herramienta ciudadana para geolocalizar tiraderos clandestinos, evaluar el servicio comunitario y calcular el impacto ambiental de los residuos.</p>
+            <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+                <a href="reportar.html" class="btn">Reportar Tiradero</a>
+                <a href="gestion.html" class="btn btn-secondary">Abrir Simulador y Panel</a>
+            </div>
+        </section>
+
+        <section class="card cgo-prose" style="margin-bottom: 2rem;">
+            <h2 style="margin-top: 0; margin-bottom: 0.75rem;">¿Qué es CGO y Por Qué Nace Esta Iniciativa?</h2>
+            <p>
+                <strong>Comunidad en Gestión Organizada (CGO)</strong> es una plataforma digital diseñada para atender uno de los problemas urbanos y ambientales más frecuentes en colonias, fraccionamientos y zonas periurbanas: la formación de tiraderos clandestinos y la acumulación descontrolada de residuos sólidos en la vía pública, lotes baldíos, camellones y cauces pluviales. Cuando los desechos permanecen sin recolección ni registro oportuno, no solo deterioran la imagen urbana y la convivencia vecinal, sino que se convierten en focos permanentes de insalubridad y riesgo ambiental.
+            </p>
+            <p>
+                A menudo, los reportes ciudadanos se pierden en mensajes informales sin ubicación exacta, sin clasificación del tipo de residuo y sin seguimiento posterior. CGO resuelve este vacío mediante una estructura organizada en tres ejes operativos: primero, la <strong>georreferenciación precisa</strong> con coordenadas GPS sobre un mapa interactivo para identificar exactamente qué tipo de desecho existe y dónde se encuentra; segundo, la <strong>retroalimentación comunitaria</strong>, donde los habitantes califican la atención y las condiciones de limpieza de su entorno; y tercero, el <strong>análisis y simulación de impacto</strong>, que permite dimensionar cuántos kilogramos de residuos pueden aprovecharse y cuánto dióxido de carbono (CO₂) se evita emitir mediante la separación adecuada.
+            </p>
+            <p>
+                El propósito central de este sistema es transformar la queja aislada en información estructurada y verificable, facilitando tanto la organización entre vecinos como la canalización de datos útiles hacia brigadas de limpieza, comités vecinales y autoridades municipales encargadas de los servicios públicos.
+            </p>
+        </section>
+
+        <section class="card" style="margin-bottom: 2rem;">
+            <h2 style="margin-top: 0; margin-bottom: 0.4rem;">¿Cómo Funciona CGO en Tu Comunidad?</h2>
+            <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 0; margin-bottom: 1.25rem;">
+                Conecta reportes vecinales con datos geográficos, evaluación del servicio y estimaciones ambientales.
+            </p>
+
+            <div class="grid-3">
+                <article class="card" style="padding: 1.15rem;">
+                    <img class="cgo-card-media" alt="Geolocalización de puntos críticos de basura" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'><rect width='400' height='200' fill='%230f172a'/><circle cx='90' cy='60' r='22' fill='%230284c7' opacity='0.35'/><circle cx='300' cy='140' r='30' fill='%23059669' opacity='0.25'/><path d='M200 42c-22 0-40 18-40 40 0 30 40 74 40 74s40-44 40-74c0-22-18-40-40-40zm0 55a15 15 0 1 1 0-30 15 15 0 0 1 0 30z' fill='%2338bdf8'/><text x='200' y='182' text-anchor='middle' fill='%23e2e8f0' font-family='Segoe UI, sans-serif' font-size='15' font-weight='bold'>Mapa y Ubicación GPS</text></svg>">
+                    <span class="cgo-step-badge">Paso 01</span>
+                    <h3 style="margin: 0.2rem 0 0.4rem;">Ubica el Punto Crítico</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+                        Marca en el mapa la esquina, baldío o vía pública donde se acumulan desechos o escombros para registrar sus coordenadas exactas.
+                    </p>
+                </article>
+
+                <article class="card" style="padding: 1.15rem;">
+                    <img class="cgo-card-media" alt="Participación ciudadana y evaluación del servicio" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'><rect width='400' height='200' fill='%230f172a'/><rect x='75' y='45' width='250' height='95' rx='14' fill='%231e293b' stroke='%23059669' stroke-width='2'/><text x='200' y='88' text-anchor='middle' fill='%2334d399' font-family='Segoe UI, sans-serif' font-size='26'>★★★★★</text><text x='200' y='118' text-anchor='middle' fill='%23cbd5e1' font-family='Segoe UI, sans-serif' font-size='13'>Reportes y Reseñas Vecinales</text><text x='200' y='182' text-anchor='middle' fill='%23e2e8f0' font-family='Segoe UI, sans-serif' font-size='15' font-weight='bold'>Seguimiento Comunitario</text></svg>">
+                    <span class="cgo-step-badge">Paso 02</span>
+                    <h3 style="margin: 0.2rem 0 0.4rem;">Comparte y Evalúa</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+                        Registra tu experiencia sobre la limpieza y recolección en tu colonia para dar visibilidad y respaldo comunitario a cada zona.
+                    </p>
+                </article>
+
+                <article class="card" style="padding: 1.15rem;">
+                    <img class="cgo-card-media" alt="Simulación de aprovechamiento y reducción de residuos" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'><rect width='400' height='200' fill='%230f172a'/><polygon points='200,38 242,110 158,110' fill='none' stroke='%23059669' stroke-width='6' stroke-linejoin='round'/><circle cx='200' cy='86' r='12' fill='%2338bdf8'/><text x='200' y='142' text-anchor='middle' fill='%2394a3b8' font-family='Segoe UI, sans-serif' font-size='13'>Reciclaje, composta y control</text><text x='200' y='182' text-anchor='middle' fill='%23e2e8f0' font-family='Segoe UI, sans-serif' font-size='15' font-weight='bold'>Simulador y Gestión</text></svg>">
+                    <span class="cgo-step-badge">Paso 03</span>
+                    <h3 style="margin: 0.2rem 0 0.4rem;">Mide y Gestiona</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+                        Estima el aprovechamiento de residuos, filtra incidencias por municipio o categoría y administra los registros del sistema.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="card" style="margin-bottom: 2rem;">
+            <h2 style="margin-top: 0; margin-bottom: 0.4rem;">Impactos de los Tiraderos Clandestinos en la Comunidad</h2>
+            <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 0; margin-bottom: 1.25rem;">
+                La acumulación irregular de desechos afecta directamente la salud pública, la infraestructura hidráulica y el entorno ecológico.
+            </p>
+
+            <div class="grid-2">
+                <div class="cgo-info-block">
+                    <h3>Riesgos Sanitarios y Fauna Nociva</h3>
+                    <p>
+                        Los residuos orgánicos expuestos a la intemperie entran en descomposición acelerada, generando malos olores y atrayendo roedores, cucarachas, moscas y mosquitos transmisores de enfermedades gastrointestinales y vectoriales. Además, el agua estancada en llantas, envases y plásticos abandonados crea criaderos permanentes durante la temporada de lluvias.
+                    </p>
+                </div>
+
+                <div class="cgo-info-block">
+                    <h3>Obstrucción de Drenajes e Inundaciones</h3>
+                    <p>
+                        Las bolsas plásticas, botellas PET, unicel y cascajo arrastrados por el viento o la lluvia terminan taponando coladeras, rejillas pluviales y canales a cielo abierto. Esta obstrucción reduce la capacidad de desagüe de las calles y provoca encharcamientos severos e inundaciones que afectan viviendas y vialidades principales.
+                    </p>
+                </div>
+
+                <div class="cgo-info-block">
+                    <h3>Contaminación de Suelo y Mantos Acuíferos</h3>
+                    <p>
+                        Cuando la basura mezclada con pilas, aceites, solventes o restos electrónicos permanece sobre tierra sin impermeabilización, la lluvia filtra líquidos altamente contaminantes llamados <strong>lixiviados</strong>. Estos compuestos degradan la fertilidad del suelo urbano y pueden infiltrarse hacia el subsuelo y cuerpos de agua cercanos.
+                    </p>
+                </div>
+
+                <div class="cgo-info-block">
+                    <h3>Quema de Basura y Deterioro del Espacio Público</h3>
+                    <p>
+                        En muchos tiraderos improvisados se recurre a la quema clandestina para reducir el volumen de desechos, liberando partículas suspendidas (PM2.5 y PM10), dioxinas y gases tóxicos que agravan padecimientos respiratorios. A su vez, los espacios abandonados generan percepción de inseguridad y desalientan el uso comunitario de parques y banquetas.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card" style="margin-bottom: 2rem;">
+            <h2 style="margin-top: 0; margin-bottom: 0.4rem;">Clasificación de Residuos que Registra CGO</h2>
+            <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 0; margin-bottom: 1.25rem;">
+                Identificar correctamente la categoría del residuo permite definir el tipo de vehículo, herramienta o centro de acopio necesario para su retiro.
+            </p>
+
+            <div class="grid-2">
+                <div class="cgo-info-block">
+                    <h3>1. Basura Doméstica y Orgánica</h3>
+                    <p>
+                        Incluye restos de alimentos, empaques no reciclables y desechos cotidianos del hogar. Requiere recolección periódica en bolsas cerradas o contenedores cubiertos para evitar su dispersión por animales callejeros y su fermentación en la vía pública.
+                    </p>
+                </div>
+
+                <div class="cgo-info-block">
+                    <h3>2. Escombros y Residuos de Construcción</h3>
+                    <p>
+                        Comprende cascajo, tabique, concreto, tierra de excavación, madera y restos de remodelaciones. Debido a su peso y volumen, no debe entregarse al camión recolector convencional ni abandonarse en esquinas, sino trasladarse a sitios de tiro autorizados.
+                    </p>
+                </div>
+
+                <div class="cgo-info-block">
+                    <h3>3. Muebles y Residuos Voluminosos</h3>
+                    <p>
+                        Abarca colchones, sillones, electrodomésticos en desuso, llantas y ramas de poda extensa. Su abandono obstruye banquetas y favorece que otros transeúntes arrojen más basura alrededor, convirtiendo un objeto aislado en un tiradero activo.
+                    </p>
+                </div>
+
+                <div class="cgo-info-block">
+                    <h3>4. Residuos Sólidos Reciclables</h3>
+                    <p>
+                        Agrupa botellas PET, polietileno de alta densidad (HDPE), cartón limpio, papel, latas de aluminio, chatarra ligera y vidrio. Separarlos secos y compactados reduce hasta en un 60 % el volumen de basura enviada a relleno sanitario y facilita su aprovechamiento.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 style="margin-top: 0; margin-bottom: 1rem;">Acciones Clave para Prevenir Tiraderos</h2>
+            <div class="grid-2">
+                <div class="cgo-tip-item">
+                    <div>
+                        <strong>Respeta días y horarios de recolección</strong>
+                        <p style="margin: 0.25rem 0 0; color: var(--text-muted); font-size: 0.88rem;">
+                            Saca tus bolsas cerradas únicamente cuando pase el camión recolector o en el horario establecido en tu calle para evitar residuos esparcidos.
+                        </p>
+                    </div>
+                </div>
+                <div class="cgo-tip-item">
+                    <div>
+                        <strong>Separa reciclables y residuos voluminosos</strong>
+                        <p style="margin: 0.25rem 0 0; color: var(--text-muted); font-size: 0.88rem;">
+                            Aparta PET, cartón, vidrio y escombros para canalizarlos a centros de acopio o jornadas de descacharrización comunitaria.
+                        </p>
+                    </div>
+                </div>
+                <div class="cgo-tip-item">
+                    <div>
+                        <strong>Reporta puntos de acumulación temprana</strong>
+                        <p style="margin: 0.25rem 0 0; color: var(--text-muted); font-size: 0.88rem;">
+                            Un tiradero clandestino crece por imitación; registrarlo en CGO desde las primeras bolsas permite actuar antes de que se consolide.
+                        </p>
+                    </div>
+                </div>
+                <div class="cgo-tip-item">
+                    <div>
+                        <strong>Organiza vigilancia y limpieza vecinal</strong>
+                        <p style="margin: 0.25rem 0 0; color: var(--text-muted); font-size: 0.88rem;">
+                            Usa el panel de gestión y las reseñas comunitarias para dar seguimiento a las zonas recuperadas y mantenerlas libres de desechos.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p id="estadoCookieFooter">Cookies activas: cargando...</p>
+        <p>CGO - Comunidad en Gestión Organizada &copy; 2026</p>
+    </footer>
+
+    <script>
+        const API_URL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+            ? 'http://localhost:3000'
+            : window.location.origin;
+
+        function obtenerCookie(nombre) {
+            const partes = document.cookie.split('; ');
+            for (const parte of partes) {
+                const [clave, ...valor] = parte.split('=');
+                if (clave === nombre) {
+                    return decodeURIComponent(valor.join('='));
+                }
+            }
+            return null;
+        }
+
+        function establecerCookie(nombre, valor, dias = 7) {
+            const maxAge = dias * 24 * 60 * 60;
+            document.cookie = `${nombre}=${encodeURIComponent(valor)}; max-age=${maxAge}; path=/; SameSite=Lax`;
+        }
+
+        function aplicarPreferenciasCookie() {
+            const tema = obtenerCookie('cgo_tema') || 'claro';
+            document.body.classList.toggle('tema-oscuro', tema === 'oscuro');
+            const ahora = new Date().toLocaleString('es-MX');
+            establecerCookie('cgo_ultima_visita', ahora, 7);
+            const recordado = obtenerCookie('cgo_recordar_nombre');
+            const footerEl = document.getElementById('estadoCookieFooter');
+            if (footerEl) {
+                footerEl.textContent = `Cookie tema: ${tema} | Última visita: ${ahora}${recordado ? ` | Usuario recordado: ${recordado}` : ''}`;
+            }
+        }
+
+        function alternarTemaCookie() {
+            const actual = obtenerCookie('cgo_tema') || 'claro';
+            establecerCookie('cgo_tema', actual === 'claro' ? 'oscuro' : 'claro', 30);
+            aplicarPreferenciasCookie();
+        }
+
+        async function cargarEstadoSesion() {
+            const titulo = document.getElementById('tituloBienvenida');
+            const navAuth = document.getElementById('authNavContainer');
+
+            try {
+                const res = await fetch(`${API_URL}/api/auth/session`, { credentials: 'include' });
+                const data = await res.json();
+
+                if (data.authenticated && data.user) {
+                    localStorage.setItem('cgo_user', JSON.stringify(data.user));
+                    titulo.textContent = `Bienvenido de nuevo, ${data.user.nombre}`;
+                    navAuth.innerHTML = `
+                        <span class="nav-user">${data.user.nombre}</span>
+                        <button type="button" class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+                    `;
+                    return;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+
+            localStorage.removeItem('cgo_user');
+            const recordado = obtenerCookie('cgo_recordar_nombre');
+            titulo.textContent = recordado ? `Bienvenido de nuevo, ${recordado}` : 'Bienvenido a CGO';
+            navAuth.innerHTML = `<a href="login.html">Iniciar Sesión</a>`;
+        }
+
+        async function cerrarSesion() {
+            try {
+                await fetch(`${API_URL}/api/auth/logout`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+            } catch (e) {
+                console.error(e);
+            }
+            localStorage.removeItem('cgo_user');
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            aplicarPreferenciasCookie();
+            cargarEstadoSesion();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGO - Acceso y Registro</title>
+    <link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <span class="brand-badge">CGO</span>
+                <span>Comunidad en Gestión Organizada</span>
+            </a>
+            <nav class="nav-menu">
+                <a href="index.html">Inicio</a>
+                <a href="reportar.html">1. Reportar Basura</a>
+                <a href="opiniones.html">2. Opiniones</a>
+                <a href="gestion.html">3. Simulador y Gestión</a>
+                <span id="authNavContainer">
+                    <a href="login.html" class="active">Iniciar Sesión</a>
+                </span>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="display: flex; justify-content: center; align-items: center; min-height: 75vh;">
+        <div class="card" style="width: 100%; max-width: 430px;">
+            <div id="alerta" class="alert" style="display: none;"></div>
+
+            <div id="box-login">
+                <h2 style="margin-top: 0; margin-bottom: 0.35rem;">Iniciar Sesión</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0; margin-bottom: 1.25rem;">Accede con tu cuenta registrada en CGO.</p>
+
+                <form id="formLogin" onsubmit="manejarLogin(event)" novalidate>
+                    <div class="form-group">
+                        <label for="loginEmail">Correo electrónico</label>
+                        <input type="email" id="loginEmail" required placeholder="vecino@correo.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPass">Contraseña</label>
+                        <input type="password" id="loginPass" required placeholder="••••••••">
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="recordarUsuario" style="width: auto; margin: 0;">
+                        <label for="recordarUsuario" style="margin: 0; text-transform: none; font-weight: 500;">Recordar usuario (Cookie de 7 días)</label>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Ingresar</button>
+                </form>
+
+                <p style="text-align: center; margin-top: 1.25rem; font-size: 0.9rem;">
+                    ¿No tienes cuenta?
+                    <a href="#" onclick="alternarFormularios(); return false;" style="color: var(--accent); font-weight: 600;">Regístrate aquí</a>
+                </p>
+            </div>
+
+            <div id="box-register" style="display: none;">
+                <h2 style="margin-top: 0; margin-bottom: 0.35rem;">Crear Cuenta</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0; margin-bottom: 1.25rem;">Registra tus datos para acceder a las herramientas de CGO.</p>
+
+                <form id="formRegister" onsubmit="manejarRegistro(event)" novalidate>
+                    <div class="form-group">
+                        <label for="regName">Nombre completo</label>
+                        <input type="text" id="regName" required placeholder="Tu nombre">
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Correo electrónico</label>
+                        <input type="email" id="regEmail" required placeholder="correo@ejemplo.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="regPass">Contraseña (mínimo 6 caracteres)</label>
+                        <input type="password" id="regPass" required minlength="6" placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Registrarme</button>
+                </form>
+
+                <p style="text-align: center; margin-top: 1.25rem; font-size: 0.9rem;">
+                    ¿Ya tienes cuenta?
+                    <a href="#" onclick="alternarFormularios(); return false;" style="color: var(--accent); font-weight: 600;">Inicia sesión</a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>CGO - Comunidad en Gestión Organizada &copy; 2026</p>
+    </footer>
+
+    <script>
+        const API_URL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+            ? 'http://localhost:3000'
+            : window.location.origin;
+
+        function obtenerCookie(nombre) {
+            const partes = document.cookie.split('; ');
+            for (const parte of partes) {
+                const [clave, ...valor] = parte.split('=');
+                if (clave === nombre) return decodeURIComponent(valor.join('='));
+            }
+            return null;
+        }
+
+        function mostrarAlerta(mensaje, tipo = 'error') {
+            const alerta = document.getElementById('alerta');
+            alerta.textContent = mensaje;
+            alerta.className = `alert alert-${tipo === 'error' ? 'error' : 'success'}`;
+            alerta.style.display = 'block';
+        }
+
+        function alternarFormularios() {
+            const loginBox = document.getElementById('box-login');
+            const regBox = document.getElementById('box-register');
+            document.getElementById('alerta').style.display = 'none';
+            const mostrarRegistro = regBox.style.display === 'none';
+            regBox.style.display = mostrarRegistro ? 'block' : 'none';
+            loginBox.style.display = mostrarRegistro ? 'none' : 'block';
+        }
+
+        function obtenerDestinoRedireccion() {
+            const params = new URLSearchParams(window.location.search);
+            const redirect = params.get('redirect');
+            const permitidos = ['index.html', 'reportar.html', 'opiniones.html', 'gestion.html'];
+            return permitidos.includes(redirect) ? redirect : 'index.html';
+        }
+
+        async function verificarSesionActiva() {
+            const correoGuardado = obtenerCookie('cgo_recordar_email');
+            if (correoGuardado) {
+                document.getElementById('loginEmail').value = correoGuardado;
+                document.getElementById('recordarUsuario').checked = true;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/auth/session`, { credentials: 'include' });
+                const data = await res.json();
+                if (data.authenticated && data.user) {
+                    localStorage.setItem('cgo_user', JSON.stringify(data.user));
+                    document.getElementById('authNavContainer').innerHTML = `
+                        <span class="nav-user">${data.user.nombre}</span>
+                        <button type="button" class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+                    `;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function cerrarSesion() {
+            await fetch(`${API_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+            localStorage.removeItem('cgo_user');
+            window.location.reload();
+        }
+
+        async function manejarLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPass').value;
+            const recordar = document.getElementById('recordarUsuario').checked;
+
+            if (!email || !password) {
+                mostrarAlerta('Ingresa tu correo electrónico y contraseña.');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ email, password, recordar })
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    localStorage.setItem('cgo_user', JSON.stringify(data.user));
+                    mostrarAlerta('Sesión iniciada correctamente. Redirigiendo...', 'success');
+                    setTimeout(() => {
+                        window.location.href = obtenerDestinoRedireccion();
+                    }, 700);
+                } else {
+                    mostrarAlerta(data.message || 'Credenciales incorrectas.');
+                }
+            } catch (e) {
+                console.error(e);
+                mostrarAlerta('No se pudo conectar con el servidor.');
+            }
+        }
+
+        async function manejarRegistro(event) {
+            event.preventDefault();
+            const nombre = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPass').value;
+
+            if (!nombre || !email || password.length < 6) {
+                mostrarAlerta('Completa tu nombre, un correo válido y una contraseña de al menos 6 caracteres.');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ nombre, email, password })
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    localStorage.setItem('cgo_user', JSON.stringify(data.user));
+                    mostrarAlerta('Cuenta creada. Redirigiendo...', 'success');
+                    setTimeout(() => {
+                        window.location.href = obtenerDestinoRedireccion();
+                    }, 800);
+                } else {
+                    mostrarAlerta(data.message || 'No se pudo completar el registro.');
+                }
+            } catch (e) {
+                console.error(e);
+                mostrarAlerta('Error de conexión con el servidor.');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if ((document.cookie || '').includes('cgo_tema=oscuro')) {
+                document.body.classList.add('tema-oscuro');
+            }
+            verificarSesionActiva();
+        });
+    </script>
+</body>
+</html>
